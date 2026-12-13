@@ -1,14 +1,17 @@
 """Command line entry point."""
 from src.config import settings
 from src.repository import fetch_index
+from src.graph import test_index, traverse
 
 
 def main():
-    """Display direct dependencies."""
+    """Display reachable dependencies."""
     args = settings()
     try:
-        graph = fetch_index(args.repository)
-        print('\n'.join(graph[args.package]))
+        reader = test_index if args.test else fetch_index
+        graph = traverse(reader(args.repository), args.package, args.filter)
+        for node, children in graph.items():
+            print(f'{node}: {", ".join(children)}')
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(f'Error: {error}') from error
 
