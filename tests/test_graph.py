@@ -22,3 +22,11 @@ class GraphTests(unittest.TestCase):
     def test_missing(self):
         with self.assertRaises(ValueError):
             traverse(self.index, 'Z')
+
+    def test_reverse(self):
+        from src.graph import reverse_dependencies
+        self.assertEqual(set(reverse_dependencies(self.index, 'D')),
+                         {'A', 'B', 'C'})
+        self.assertEqual(reverse_dependencies(self.index, 'E'), [])
+        self.assertEqual(set(reverse_dependencies(self.index, 'D', 'B')),
+                         {'A', 'C'})

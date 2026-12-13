@@ -1,7 +1,7 @@
 """Command line entry point."""
 from src.config import settings
 from src.repository import fetch_index
-from src.graph import test_index, traverse
+from src.graph import test_index, reverse_dependencies
 
 
 def main():
@@ -9,9 +9,10 @@ def main():
     args = settings()
     try:
         reader = test_index if args.test else fetch_index
-        graph = traverse(reader(args.repository), args.package, args.filter)
-        for node, children in graph.items():
-            print(f'{node}: {", ".join(children)}')
+        names = reverse_dependencies(reader(args.repository), args.package,
+                                     args.filter)
+        for node in names:
+            print(node)
     except (OSError, ValueError, KeyError) as error:
         raise SystemExit(f'Error: {error}') from error
 

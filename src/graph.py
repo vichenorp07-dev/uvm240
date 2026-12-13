@@ -35,3 +35,18 @@ def traverse(index, root, excluded=''):
         graph[node] = list(dict.fromkeys(children))
         stack.extend(reversed(graph[node]))
     return graph
+
+
+def reverse_index(index):
+    """Reverse every edge, including edges to missing index entries."""
+    result = {name: [] for name in index}
+    for parent, children in index.items():
+        for child in children:
+            result.setdefault(child, []).append(parent)
+    return result
+
+
+def reverse_dependencies(index, root, excluded=''):
+    """Return all transitive dependents excluding the root itself."""
+    return [name for name in traverse(reverse_index(index), root, excluded)
+            if name != root]
