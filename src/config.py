@@ -3,6 +3,7 @@ import argparse
 import re
 from pathlib import Path
 from urllib.parse import urlparse
+MIN_PRINTABLE = 32
 
 
 def settings(argv=None):
@@ -27,8 +28,11 @@ def settings(argv=None):
     output = Path(args.output)
     if output.suffix != '.svg' or not output.parent.is_dir():
         parser.error('output must be an SVG path in an existing directory')
-    if output.is_dir() or output.resolve() == Path(args.repository).resolve():
+    source = output.with_suffix('.dot')
+    if output.is_dir() or source.is_dir():
         parser.error('invalid output destination')
-    if any(ord(char) < 32 for char in args.filter):
+    if Path(args.repository).resolve() in (output.resolve(), source.resolve()):
+        parser.error('invalid output destination')
+    if any(ord(char) < MIN_PRINTABLE for char in args.filter):
         parser.error('filter must not contain control characters')
     return args
