@@ -31,7 +31,8 @@ def settings(argv=None):
     source = output.with_suffix('.dot')
     if output.is_dir() or source.is_dir():
         parser.error('invalid output destination')
-    if Path(args.repository).resolve() in (output.resolve(), source.resolve()):
+    destinations = (output.resolve(), source.resolve())
+    if Path(args.repository).resolve() in destinations:
         parser.error('invalid output destination')
     if any(ord(char) < MIN_PRINTABLE for char in args.filter):
         parser.error('filter must not contain control characters')
